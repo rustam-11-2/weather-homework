@@ -256,3 +256,35 @@ async function getWeather(lat, lon, timezone = 'auto') {
   return data.daily;
 }
 
+function countScore(appTemp, rain, rainProb, wind, uv) {
+  let tempPoints = 50;
+  if (appTemp < 20) {
+    tempPoints = 50 - Math.abs((20 - Math.abs(appTemp))) * 4;
+  } else if (appTemp > 26) {
+    tempPoints = 50 - (appTemp - 26) * 4;
+  }
+  if (tempPoints < 0) tempPoints = 0;
+
+  let rainPoints = 30;
+  if (rain > 0.2) {
+    rainPoints = 30 - rain * 5;
+  } else {
+    rainPoints = 30 - rainProb * 0.35;
+  }
+  if (rainPoints < 0) rainPoints = 0;
+
+  let windPoints = 10;
+  if (wind > 25) {
+    windPoints = 10 - (wind - 25) * 0.6;
+  }
+  if (windPoints < 0) windPoints = 0;
+
+  let uvPoints = 10;
+  if (uv > 6) {
+    uvPoints = 10 - (uv - 6) * 2;
+  }
+  if (uvPoints < 0) uvPoints = 0;
+
+  const total = Math.round(tempPoints + rainPoints + windPoints + uvPoints);
+  return total;
+}
