@@ -1,0 +1,17 @@
+.inputs {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  border: 1px solid #dddddd;
+  padding: 8px 10px;
+  text-align: left;
+}

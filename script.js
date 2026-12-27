@@ -20,23 +20,6 @@ const forecast = document.querySelector("#forecast");
 
 let cities = [];
 
-// const cities = [{
-//     name: "Москва",
-//     latitude:55.752,
-//     longitude: 37.6178
-//     },
-//     {
-//     name: "Владикавказ",
-//     latitude:43.041,
-//     longitude:44.6699
-//     },
-//     {
-//     name: "Санкт-Петербург",
-//     latitude:59.9386,
-//     longitude:30.3141
-//     },
-// ]
-
 async function findCity(name) {
     const params = new URLSearchParams({
         name: name,
@@ -246,5 +229,17 @@ function renderForecast(daily){
     }
 }
 
-
 loadWeather();
+
+
+
+
+// Начало домашки//
+
+const compareBtn = document.getElementById('compareBtn');
+const statusText = document.getElementById('status');
+const resultSection = document.getElementById('resultSection');
+const recommendationBox = document.getElementById('recommendationBox');
+const tableBody = document.querySelector('#weatherTable tbody');
+
+
