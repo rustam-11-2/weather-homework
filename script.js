@@ -242,4 +242,17 @@ const resultSection = document.getElementById('resultSection');
 const recommendationBox = document.getElementById('recommendationBox');
 const tableBody = document.querySelector('#weatherTable tbody');
 
+async function getCityCoords(cityName) {
+  const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${cityName}&count=1&language=ru&format=json`);
+  const data = await response.json();
+
+  return data.results[0];
+}
+
+async function getWeather(lat, lon, timezone = 'auto') {
+  const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=temperature_2m_max,apparent_temperature_max,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max&timezone=' + timezone + '&forecast_days=7');
+  const data = await response.json();
+
+  return data.daily;
+}
 
