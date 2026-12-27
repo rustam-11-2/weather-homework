@@ -233,7 +233,6 @@ loadWeather();
 
 
 
-
 // Начало домашки//
 
 const compareBtn = document.getElementById('compareBtn');
@@ -296,3 +295,89 @@ function countScore(appTemp, rain, rainProb, wind, uv) {
 
   return total;
 }
+
+compareBtn.addEventListener('click', async function () {
+  const city1 = document.getElementById('city1').value;
+  const city2 = document.getElementById('city2').value;
+  const city3 = document.getElementById('city3').value;
+
+  if (city1 === '' || city2 === '' || city3 === '') {
+    statusText.textContent = 'Пожалуйста, введите все три города!';
+    return;
+  }
+
+  statusText.textContent = '';
+
+  const citiesList = [city1, city2, city3];
+  const allDays = [];
+
+  for (let i = 0; i < citiesList.length; i++) {
+    const cityInfo = await getCityCoords(citiesList[i]);
+    const weather = await getWeather(cityInfo.latitude, cityInfo.longitude, cityInfo.timezone);
+
+    for (let j = 0; j < weather.time.length; j++) {
+      const date = weather.time[j];
+      const temp = weather.temperature_2m_max[j];
+      const appTemp = weather.apparent_temperature_max[j];
+      const rain = weather.precipitation_sum[j];
+      const rainProb = weather.precipitation_probability_max[j];
+      const wind = weather.wind_gusts_10m_max[j];
+      const uv = weather.uv_index_max[j];
+
+      const score = countScore(appTemp, rain, rainProb, wind, uv);
+
+      allDays.push({
+        city: cityInfo.name,
+        country: cityInfo.country,
+        date: date,
+        temp: temp,
+        appTemp: appTemp,
+        rain: rain,
+        rainProb: rainProb,
+        wind: wind,
+        uv: uv,
+        score: score
+      });
+    }
+  }
+
+  let bestDay = allDays[0];
+  for (let i = 1; i < allDays.length; i++) {
+    if (allDays[i].score > bestDay.score) {
+      bestDay = allDays[i];
+    }
+  }
+
+  tableBody.innerHTML = '';
+
+  for (let i = 0; i < allDays.length; i++) {
+    const day = allDays[i];
+    const tr = document.createElement('tr');
+
+    let badgeClass = 'badge';
+    if (day === bestDay) {
+      tr.className = 'best-row';
+      badgeClass = 'badge winner';
+    }
+
+    tr.innerHTML =
+      '<th>' + day.city + '</th>' +
+      '<th>' + day.date + '</th>' +
+      '<th>' + day.temp + ' °C</th>' +
+      '<th>' + day.appTemp + ' °C</th>' +
+      '<th>' + day.rain + ' мм (' + day.rainProb + '%)</th>' +
+      '<th>' + day.wind + ' км/ч</th>' +
+      '<th>' + day.uv + '</th>' +
+      '<th><span class="' + badgeClass + '">' + day.score + ' из 100</span></th>';
+
+    tableBody.append(tr);
+  }
+
+  recommendationBox.innerHTML =
+    '<h2>Рекомендация для пикника</h2>'+
+    '<p>Лучший город: <strong>' + bestDay.city + '</strong>, дата: <strong>' + bestDay.date + '</strong>.</p>' +
+    '<p>Оценка комфорта: <span class="badge winner">' + bestDay.score + ' из 100 баллов</span></p>' +
+    '<p>Ощущаемая температура: ' + bestDay.appTemp + ' °C, осадки: ' + bestDay.rain + ' мм (' + bestDay.rainProb + '%), ' +
+    'порывы ветра: ' + bestDay.wind + ' км/ч, УФ-индекс: ' + bestDay.uv + '.</p>';
+  
+});

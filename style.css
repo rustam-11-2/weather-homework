@@ -10,7 +10,7 @@ table {
   font-size: 14px;
 }
 
-th, td {
+th{
   border: 1px solid #dddddd;
   padding: 8px 10px;
   text-align: left;
